@@ -16,7 +16,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('book_id')->constrained()->cascadeOnDelete();
-            $table->string('status')->default('pending');
             $table->enum('status', BorrowStatus::values())->default(BorrowStatus::Pending->value);
             $table->date('due_date');
             $table->timestamp('borrowed_at')->nullable();

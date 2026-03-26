@@ -26,4 +26,9 @@ enum BorrowStatus: string
     {
         return $this === self::Active || $this === self::Overdue;
     }
+
+    public static function values(): array
+    {
+        return array_column(self::cases(), 'value');
+    }
 }

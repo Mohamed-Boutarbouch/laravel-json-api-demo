@@ -18,7 +18,6 @@ return new class extends Migration
             $table->unsignedTinyInteger('rating');
             $table->text('body')->nullable();
             $table->timestamps();
-            $table->timestamps();
         });
     }
 
