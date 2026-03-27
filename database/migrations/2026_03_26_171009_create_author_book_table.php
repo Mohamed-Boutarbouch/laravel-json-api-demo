@@ -12,8 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('author_book', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->foreignUuid('book_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('author_id')->constrained()->cascadeOnDelete();
+            $table->primary(['book_id', 'author_id']);
         });
     }
 

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->date('due_date');
             $table->timestamp('borrowed_at')->nullable();
             $table->timestamp('returned_at')->nullable();
+            $table->timestamps();
         });
     }
 
