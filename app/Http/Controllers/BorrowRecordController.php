@@ -6,26 +6,28 @@ use App\Enums\BorrowStatus;
 use App\Http\Resources\BorrowRecordResource;
 use App\Models\Book;
 use App\Models\BorrowRecord;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class BorrowRecordController extends Controller
 {
-    public function index(): ResourceCollection
+    public function index(): AnonymousResourceCollection
     {
         return BorrowRecordResource::collection(BorrowRecord::all());
     }
 
-    public function show(BorrowRecord $record): BorrowRecordResource
+    // The parameter name MUST match the route model binding key.
+    // Route::apiResource('borrow-records', ...) generates {borrow_record},
+    // so the parameter must be $borrowRecord — not $record.
+    public function show(BorrowRecord $borrowRecord): BorrowRecordResource
     {
-        // The observer loaded user & book, but here we do it explicitly
-        // to demo includePreviouslyLoadedRelationships on a sub-resource.
-        return new BorrowRecordResource($record);
+        return new BorrowRecordResource($borrowRecord);
     }
 
-    public function store(Request $request): BorrowRecordResource
+    public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
             'user_id' => 'required|uuid|exists:users,id',
@@ -36,17 +38,16 @@ class BorrowRecordController extends Controller
         $data['status'] = BorrowStatus::Pending->value;
         $data['borrowed_at'] = now();
 
-        // Mark the book as unavailable
-        Book::find($data['book_id'])->update(['is_available' => false]);
+        Book::findOrFail($data['book_id'])->update(['is_available' => false]);
 
-        // Creating the record fires BorrowRecordObserver::created()
-        // which dispatches SendBorrowConfirmationJob to Redis.
-        $record = BorrowRecord::create($data);
+        // BorrowRecordObserver::created() fires here →
+        // dispatches SendBorrowConfirmationJob onto the Redis 'notifications' queue
+        $borrowRecord = BorrowRecord::create($data);
 
-        return new BorrowRecordResource($record);
+        return (new BorrowRecordResource($borrowRecord))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, BorrowRecord $record): BorrowRecordResource
+    public function update(Request $request, BorrowRecord $borrowRecord): BorrowRecordResource
     {
         $data = $request->validate([
             'status' => ['sometimes', Rule::enum(BorrowStatus::class)],
@@ -56,17 +57,18 @@ class BorrowRecordController extends Controller
             $data['returned_at'] = now();
         }
 
-        $record->update($data);
+        $borrowRecord->update($data);
 
-        // Observer::updated() fires here — marks book as available if returned.
+        // BorrowRecordObserver::updated() fires here.
+        // When status === 'returned', the observer marks the book available again.
 
-        return new BorrowRecordResource($record->fresh());
+        return new BorrowRecordResource($borrowRecord->fresh());
     }
 
-    public function destroy(BorrowRecord $record): Response
+    public function destroy(BorrowRecord $borrowRecord): Response
     {
-        $record->delete();
+        $borrowRecord->delete();
 
-        return response()->noContent();
+        return response()->noContent(); // 204
     }
 }
