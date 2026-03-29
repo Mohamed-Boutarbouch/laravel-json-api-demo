@@ -1,0 +1,1223 @@
+{
+  "info": {
+    "_postman_id": "a6521e43-95e2-473e-aadc-2499077fc2f0",
+    "name": "libraryapi — JSON:API",
+    "description": "Covers all JSON:API features: includes, sparse fieldsets, links, meta, enum casts, queue dispatch, middleware, and all relationship types.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47288609"
+  },
+  "item": [
+    {
+      "name": "00 — Seed check (list everything)",
+      "item": [
+        {
+          "name": "List categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "if (data && data.length) pm.collectionVariables.set('category_id', data[0].id);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type is JSON:API', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/vnd.api+json'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List books (captures book_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "if (data && data.length) pm.collectionVariables.set('book_id', data[0].id);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List authors (captures author_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "if (data && data.length) pm.collectionVariables.set('author_id', data[0].id);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/authors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "authors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List users (captures user_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "if (data && data.length) pm.collectionVariables.set('user_id', data[0].id);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List borrow records (captures borrow_record_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "if (data && data.length) pm.collectionVariables.set('borrow_record_id', data[0].id);",
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/borrow-records",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow-records"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 — Relationships",
+      "item": [
+        {
+          "name": "[hasMany] Category → books (always included via includePreviouslyLoaded)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/{{category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{category_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[belongsTo] Book → category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=category",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "category"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[belongsToMany] Book → authors (many-to-many)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=authors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "authors"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[belongsToMany] Author → books (inverse)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/authors/{{author_id}}?include=books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "authors",
+                "{{author_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "books"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[hasMany] Book → reviews",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "reviews"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[hasMany] Book → borrowRecords",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=borrowRecords",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "borrowRecords"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[multiple includes] Book → category + authors + reviews",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=category,authors,reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "category,authors,reviews"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[nested include] Book → reviews.user (dot notation)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=reviews.user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "reviews.user"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[nested include] Book → authors.books (depth 2)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=authors.books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "authors.books"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 — Sparse fieldsets",
+      "item": [
+        {
+          "name": "Books — only title and slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books?fields[books]=title,slug",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books"
+              ],
+              "query": [
+                {
+                  "key": "fields[books]",
+                  "value": "title,slug"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Books — sparse fields on main + included type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=authors&fields[books]=title,is_available&fields[authors]=name",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "authors"
+                },
+                {
+                  "key": "fields[books]",
+                  "value": "title,is_available"
+                },
+                {
+                  "key": "fields[authors]",
+                  "value": "name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Books — sparse fields + nested include (reviews.user, only rating and name)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=reviews.user&fields[reviews]=rating,body&fields[users]=name",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "reviews.user"
+                },
+                {
+                  "key": "fields[reviews]",
+                  "value": "rating,body"
+                },
+                {
+                  "key": "fields[users]",
+                  "value": "name"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 — Enum cast, queue, and accessor",
+      "item": [
+        {
+          "name": "List borrow records — see status_label from enum",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/borrow-records",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow-records"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get overdue borrow record — is_overdue:true + meta warning",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/borrow-records/{{borrow_record_id}}?include=user,book",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow-records",
+                "{{borrow_record_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "user,book"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create borrow record — dispatches queue job",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "if (data) pm.collectionVariables.set('borrow_record_id', data.id);",
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Has status_label', () => {",
+                  "  pm.expect(pm.response.json().data.attributes.status_label).to.equal('Pending pickup');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\":  \"{{user_id}}\",\n  \"book_id\":  \"{{book_id}}\",\n  \"due_date\": \"2026-12-31\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/borrow-records",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow-records"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update borrow record → status: active",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/borrow-records/{{borrow_record_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow-records",
+                "{{borrow_record_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Return book → status: returned (observer marks book available)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is returned', () => {",
+                  "  pm.expect(pm.response.json().data.attributes.status).to.equal('returned');",
+                  "});",
+                  "pm.test('returned_at is set', () => {",
+                  "  pm.expect(pm.response.json().data.attributes.returned_at).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"returned\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/borrow-records/{{borrow_record_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow-records",
+                "{{borrow_record_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 — Middleware (EnsureJsonApiHeaders)",
+      "item": [
+        {
+          "name": "Wrong Accept header → 406",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('406 Not Acceptable', () => pm.response.to.have.status(406));",
+                  "pm.test('Error object in body', () => {",
+                  "  pm.expect(pm.response.json()).to.have.property('errors');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Wildcard Accept → allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK with wildcard Accept', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "No Accept header → allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 OK with no Accept', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 — toLinks and toMeta",
+      "item": [
+        {
+          "name": "Book detail — has links.self and meta.author_count",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "pm.test('Has links.self', () => pm.expect(d.links).to.have.property('self'));",
+                  "pm.test('Has meta.author_count', () => pm.expect(d.meta).to.have.property('author_count'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}?include=authors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "authors"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Borrow record — overdue_warning in meta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/borrow-records/{{borrow_record_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow-records",
+                "{{borrow_record_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 — JSON casts and boolean cast",
+      "item": [
+        {
+          "name": "Book detail — metadata is object (JSON cast), is_available is boolean",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const attrs = pm.response.json().data.attributes;",
+                  "pm.test('metadata is an object', () => pm.expect(typeof attrs.metadata).to.equal('object'));",
+                  "pm.test('is_available is boolean', () => pm.expect(typeof attrs.is_available).to.equal('boolean'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/books/{{book_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books",
+                "{{book_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create book with metadata (JSON column)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('metadata round-trips as object', () => {",
+                  "  pm.expect(pm.response.json().data.attributes.metadata).to.have.property('pages');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\":  \"{{category_id}}\",\n  \"title\":        \"Foundation\",\n  \"slug\":         \"foundation\",\n  \"is_available\": true,\n  \"published_at\": \"1951-05-01\",\n  \"metadata\":     { \"pages\": 255, \"language\": \"en\", \"isbn\": \"978-0553293357\" }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 — CRUD",
+      "item": [
+        {
+          "name": "Create category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "if (d) pm.collectionVariables.set('category_id', d.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\":        \"Horror\",\n  \"slug\":        \"horror\",\n  \"description\": \"Fiction designed to frighten, disturb, and unsettle.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Dark fiction covering horror, suspense, and the macabre.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/categories/{{category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories",
+                "{{category_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create author",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "if (d) pm.collectionVariables.set('author_id', d.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Isaac Asimov\",\n  \"bio\":  \"Prolific American author of science fiction and popular science.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/authors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "authors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "if (d) pm.collectionVariables.set('review_id', d.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\",\n  \"book_id\": \"{{book_id}}\",\n  \"rating\":  5,\n  \"body\":    \"One of the most important SF novels ever written.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/vnd.api+json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reviews/{{review_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "book_id",
+      "value": ""
+    },
+    {
+      "key": "author_id",
+      "value": ""
+    },
+    {
+      "key": "category_id",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "borrow_record_id",
+      "value": ""
+    },
+    {
+      "key": "review_id",
+      "value": ""
+    }
+  ]
+}
